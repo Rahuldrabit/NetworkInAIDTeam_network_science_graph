@@ -1,0 +1,751 @@
+%% ---------------------------------------------------------------------------
+%% NSysS 2026 submission -- ACM sigconf, double-blind.
+%%
+%% Build:  latexmk -pdf main.tex        (or:  tectonic main.tex)
+%% Requires: acmart.cls (TeX Live / Overleaf "ACM Conference Proceedings" template)
+%%
+%% SUBMISSION (double-blind, as required by the NSysS 2026 CFP):
+%%     \documentclass[sigconf,anonymous,review]{acmart}
+%% CAMERA-READY: drop "anonymous,review" and uncomment the real author block.
+%% ---------------------------------------------------------------------------
+\documentclass[sigconf,anonymous,review]{acmart}
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{balance}
+
+%% Long compounds that the default patterns refuse to break in a narrow column.
+\hyphenation{or-gan-i-sa-tion-al or-gan-i-sa-tion in-ter-or-gan-i-sa-tion-al
+  in-tra-or-gan-i-sa-tion-al mod-u-lar-i-sa-tion Ban-gla-desh-i be-tween-ness
+  block-mod-el block-mod-els re-ha-bil-i-ta-tion co-or-di-na-tion
+  con-fig-u-ra-tion re-cip-roc-i-ty cen-tral-i-sa-tion het-ero-ge-ne-i-ty
+  Guimer-a--Amaral rep-re-sen-ta-tive dis-trib-u-tion}
+
+%% Partner organisation is masked for double-blind review; restore for camera-ready.
+\newcommand{\partnerorg}{a national faith-based relief organisation}
+%\renewcommand{\partnerorg}{the As-Sunnah Foundation}
+
+%% Artifact repository, cited in Section 3.5. This prints in every build,
+%% including the double-blind submission. Note that the account name in the URL
+%% identifies an author; if a reviewer or the chairs raise that, swap in an
+%% anonymised mirror (e.g. anonymous.4open.science) for the submission and
+%% restore the line below for the camera-ready.
+\newcommand{\repourl}{%
+  https://github.com/Rahuldrabit/NetworkInAIDTeam\_network\_science\_graph}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[NSysS 2026]{The 13th International Conference on Networking,
+  Systems and Security}{December 17--19, 2026}{Dhaka, Bangladesh}
+\acmYear{2026}
+\copyrightyear{2026}
+\acmDOI{}
+\acmISBN{}
+
+\begin{document}
+
+\title{Dense, Not Small-World: A Structural Audit of Flood Search-and-Rescue and
+Rehabilitation Coordination Networks in Bangladesh}
+
+%% ---- Camera-ready author block (keep commented while under review) ----------
+% \author{Author One}
+% \affiliation{%
+%   \institution{Department of Computer Science and Engineering,
+%                Bangladesh University of Engineering and Technology}
+%   \city{Dhaka}\country{Bangladesh}}
+% \email{author.one@example.com}
+% \author{Author Two}
+% \affiliation{%
+%   \institution{Department of Computer Science and Engineering,
+%                Bangladesh University of Engineering and Technology}
+%   \city{Dhaka}\country{Bangladesh}}
+% \email{author.two@example.com}
+% \author{Author Three}
+% \affiliation{%
+%   \institution{Department of Computer Science and Engineering,
+%                Bangladesh University of Engineering and Technology}
+%   \city{Dhaka}\country{Bangladesh}}
+% \email{author.three@example.com}
+%% ---------------------------------------------------------------------------
+
+\begin{abstract}
+Humanitarian response is a distributed system whose performance depends on how
+its coordinating units are wired together, yet that wiring is almost never
+measured. We report a field-collected structural census of the two coordination
+networks --- an \emph{emergency} (search-and-rescue and relief) network and a
+\emph{rehabilitation} network --- run by \partnerorg{} during the 21~August 2024
+floods in eastern Bangladesh, comprising 13~units/44~arcs and 18~units/79~arcs.
+Both are extremely dense ($\rho=0.50$, $0.42$), short-path ($L=1.53$, $1.64$)
+and highly clustered ($C=0.61$, $0.60$); prior work on Bangladeshi aid networks
+reads such numbers as evidence of small-world design. Against size- and
+degree-matched null models we find the opposite ($\sigma=1.22$, $1.37$;
+$\omega=-0.09$, $-0.14$): these are dense, near-lattice graphs whose short paths
+are a mechanical consequence of density, not of topology. Three further results
+carry operational weight. Respecting edge direction removes most of the apparent
+efficiency --- directed paths are up to $1.8\times$ longer, the directed diameter
+is $6$ rather than $3$, and reciprocity is only $0.23$ and $0.35$, so field tiers
+receive far more than they report back. Neither network has statistically
+supported modular structure ($Q=0.145$, $0.187$; a degree-corrected Bayesian
+blockmodel returns a single block), so coordination load is undivided and grows
+quadratically with size. Targeted removal halves the largest component after
+losing only $31\%$ and $39\%$ of units, against $54\%$ and $50\%$ under random
+failure. We argue that adding links is the wrong lever for a network already near
+saturation, and give three structure-preserving interventions --- reciprocal
+upward links, deliberate modularisation with named liaisons, and
+betweenness-aware redundancy --- that improve resilience without raising
+coordination cost.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept>
+<concept_id>10003033.10003079</concept_id>
+<concept_desc>Networks~Network measurement</concept_desc>
+<concept_significance>500</concept_significance>
+</concept>
+<concept>
+<concept_id>10003120.10003130</concept_id>
+<concept_desc>Human-centered computing~Collaborative and social computing</concept_desc>
+<concept_significance>300</concept_significance>
+</concept>
+<concept>
+<concept_id>10010405.10010481</concept_id>
+<concept_desc>Applied computing~Sociology</concept_desc>
+<concept_significance>300</concept_significance>
+</concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Networks~Network measurement}
+\ccsdesc[300]{Human-centered computing~Collaborative and social computing}
+\ccsdesc[300]{Applied computing~Sociology}
+
+\keywords{humanitarian response networks, disaster coordination, network
+measurement, small-world analysis, null models, network robustness, Bangladesh}
+
+\maketitle
+
+%% ---------------------------------------------------------------------------
+\section{Introduction}
+%% ---------------------------------------------------------------------------
+
+Flooding is the dominant recurrent hazard in Bangladesh, and the quality of the
+response to it is decided less by the total quantity of resources mobilised than
+by how quickly information, money and goods can be routed between the units that
+hold them. That routing problem is a networking problem: response organisations
+are distributed systems whose nodes are functional teams, whose links are
+standing communication and hand-off relationships, and whose end-to-end latency,
+throughput and fault tolerance are properties of the topology those links
+form~\cite{comfort2006communication,vandewalle2008decision}. Studies of the
+World Trade Center response~\cite{butts2007responder} and of multi-agency
+coordination in the United States~\cite{kapucu2006interagency} have shown that
+this topology is measurable and that it predicts coordination failure. It is
+nonetheless rarely measured for South Asian responders, where the operational
+unit is typically a single large organisation rather than a formal inter-agency
+system.
+
+The August 2024 floods in eastern Bangladesh displaced several million people
+across the Feni, Cumilla and Noakhali belt and triggered a large civilian relief
+mobilisation. We obtained, through a field engagement with \partnerorg{}, the
+complete standing coordination structure that the organisation used during that
+response: which functional unit was authorised and expected to pass work,
+money, goods or information to which other unit, separately for its
+\emph{emergency} phase (search-and-rescue, evacuation and immediate relief) and
+its \emph{rehabilitation} phase (reconstruction and livelihood restoration).
+This yields two directed graphs of 13 and 18 nodes. They are small, but they are
+complete censuses of a real command structure rather than samples, which makes
+their structural properties interpretable as design choices rather than as
+sampling artefacts.
+
+The starting point for our analysis is a claim in the closest prior work. Das
+et al.~\cite{das2017proactive} analysed the aid network that formed after
+Cyclone Sidr (2007) --- 111 nodes, 169 edges, $C=0.193$, $L=4.152$ --- and argued
+that humanitarian networks should be \emph{proactively generated} to exhibit the
+small-world property, on the grounds that high clustering plus short paths gives
+fast dissemination at low link cost. Read naively, our networks look like a
+spectacular success against that benchmark: three times the clustering, a third
+of the path length, fifteen times the density. We show that this reading is
+wrong, and that the error is systematic rather than particular to this dataset.
+Clustering and path length are not comparable across networks of different size
+and density; once each network is compared against null models matched on its
+own size and degree sequence, the small-world signature disappears. What remains
+is a network that is simply very dense --- and density has costs that the
+small-world framing hides.
+
+\medskip\noindent\textbf{Contributions.}
+\begin{enumerate}
+\item We release the first structural census, to our knowledge, of the internal
+coordination topology of a major Bangladeshi flood responder, in both an
+emergency and a rehabilitation configuration (\S\ref{sec:method}).
+\item We show that both networks fail a properly controlled small-world test
+($\sigma \approx 1.2$--$1.4$, $\omega < 0$), and that the apparent efficiency
+reported for such networks is an artefact of density and of ignoring edge
+direction (\S\ref{sec:global}, \S\ref{sec:smallworld}).
+\item We show that neither network is modular under either modularity
+maximisation or Bayesian blockmodelling, and quantify the resulting coordination
+cost and the asymmetry between the headquarters and field tiers
+(\S\ref{sec:meso}, \S\ref{sec:roles}).
+\item We quantify fragility under targeted versus random unit loss and identify
+the specific units whose loss fragments coordination (\S\ref{sec:robust}), and
+translate all of this into three concrete, cost-aware design interventions
+(\S\ref{sec:discussion}).
+\end{enumerate}
+
+%% ---------------------------------------------------------------------------
+\section{Related Work}
+%% ---------------------------------------------------------------------------
+
+\textbf{Disaster coordination as a network.} Kapucu~\cite{kapucu2006interagency}
+established that inter-agency response is better described by an emergent
+communication network than by the formal command chart, and that
+boundary-spanning actors carry disproportionate load. Comfort and
+Haase~\cite{comfort2006communication} showed after Hurricane Katrina that the
+collapse of coordination followed the collapse of communication topology rather
+than of any single agency, and Butts et al.~\cite{butts2007responder}
+reconstructed World Trade Center radio networks exhibiting strong degree
+heterogeneity and improvised brokerage. Abbasi~\cite{abbasi2015link} reports a
+cumulative-advantage regime in which already-central responders attract further
+links. Our data are complementary: we observe not an emergent network but the
+\emph{designed} standing structure of a single organisation, so what we measure
+is the outcome of deliberate choices and is therefore directly actionable.
+
+\textbf{Small-worldness and its misuse.} The Watts--Strogatz
+model~\cite{watts1998collective} defines small-worldness relationally: high
+clustering \emph{relative to} a random graph of the same size and density,
+together with path length comparable to it. Humphries and
+Gurney~\cite{humphries2008smallworldness} formalised this as
+$\sigma=(C/C_{\text{rand}})/(L/L_{\text{rand}})$, and Telesford et
+al.~\cite{telesford2011ubiquity} showed that $\sigma$ inflates for dense graphs
+and proposed $\omega = L_{\text{rand}}/L - C/C_{\text{latt}}$, which places a
+network on a lattice ($\omega \to -1$) to random ($\omega \to +1$) axis. The
+humanitarian-network literature, including the Bangladeshi aid-network work we
+build on~\cite{das2017proactive}, has generally reported raw $C$ and $L$ and
+compared them across studies. We adopt the null-model discipline
+of~\cite{humphries2008smallworldness,telesford2011ubiquity}, with
+Erd\H{o}s--R\'enyi~\cite{erdos1959random} and
+degree-preserving~\cite{molloy1995critical} references, and this reverses the
+qualitative conclusion.
+
+\textbf{Structure, roles and robustness.} Our instruments are standard: Freeman
+centralities~\cite{freeman1978centrality} computed with Brandes'
+algorithm~\cite{brandes2001faster}, eigenvector
+centrality~\cite{bonacich1987power}, Louvain modularity
+maximisation~\cite{blondel2008fast,newman2006modularity} checked against
+degree-corrected Bayesian blockmodels~\cite{zhang2020statistical,peixoto2019bayesian},
+$k$-core decomposition~\cite{seidman1983network}, Guimer\`a--Amaral role
+cartography~\cite{guimera2005functional}, degree
+assortativity~\cite{newman2002assortative}, and the error-versus-attack protocol
+of Albert et al.~\cite{albert2000error}.
+
+%% ---------------------------------------------------------------------------
+\section{Data and Method}
+\label{sec:method}
+%% ---------------------------------------------------------------------------
+
+\subsection{Field Collection}
+
+Data were collected through a structured field engagement with \partnerorg{},
+one of the largest non-governmental responders in the August 2024 flood. We
+visited its relief operations centre, interviewed the manager responsible for
+search-and-rescue coordination, and elicited the roster of functional units and
+the directed hand-off relations among them; units were validated against the
+organisation's own operating procedure and the adjacency returned by structured
+spreadsheet. A directed arc $u \to v$ records that unit $u$ initiates a standing
+transfer of work, funds, goods or information to unit $v$, so reciprocity is a
+measured quantity rather than an assumption. Two rosters were elicited, one per
+phase, because the organisation re-wires itself between them.
+
+The unit of analysis is the functional team, not the individual: staffing churns
+during a response, whereas the team-to-team routing structure is the artefact the
+organisation actually designs and the one policy can change. The censuses are
+complete --- every unit in the operating procedure is present --- so there is no
+missing-node bias, though the networks are correspondingly small.
+
+\subsection{Graph Construction}
+
+We build, for each phase, a directed simple graph $D=(V,A)$ after removing
+self-loops and duplicate arcs (two self-loops in the rehabilitation roster,
+representing intra-team hand-offs, were dropped), and its undirected projection
+$U$ in which $\{u,v\} \in E$ iff $u \to v$ or $v \to u$. Reporting both is
+essential and is a point on which prior work is loose: the undirected projection
+answers ``can these two units reach each other at all?'', whereas the directed
+graph answers ``can a request actually flow this way?''. We report the standard
+descriptors of each: order $N$, size $M$, density $\rho$, mean degree, average
+clustering coefficient $C$, transitivity, characteristic path length $L$,
+diameter, radius, degree assortativity $r$, Freeman degree
+centralisation~\cite{freeman1978centrality}
+$C_D = \sum_v (k_{\max}-k_v)/[(N-1)(N-2)]$, degree heterogeneity
+$\mathrm{std}(k)/\langle k\rangle$, and reciprocity
+$r_{\text{rec}} = |\{(u,v)\in A : (v,u)\in A\}|/|A|$.
+
+\subsection{Null Models and Small-World Statistics}
+
+For each undirected network we generate $1{,}000$ Erd\H{o}s--R\'enyi graphs
+$G(N,M)$~\cite{erdos1959random} and $1{,}000$ degree-preserving randomisations,
+retaining only connected realisations, plus $200$ latticised graphs for the
+lattice reference. The degree-preserving null is produced by double-edge
+swapping rather than by stub matching~\cite{molloy1995critical}: at these
+densities a simplified configuration model discards $24\%$ of the edges to
+self-loops and multi-edges, which deflates its clustering and would spuriously
+inflate $\gamma$. Swapping preserves the degree sequence and the edge count
+exactly and keeps the graph simple. We then report
+\begin{equation}
+\gamma = \frac{C}{C_{\text{rand}}},\qquad
+\lambda = \frac{L}{L_{\text{rand}}},\qquad
+\sigma = \frac{\gamma}{\lambda},\qquad
+\omega = \frac{L_{\text{rand}}}{L} - \frac{C}{C_{\text{latt}}} .
+\end{equation}
+A network is conventionally small-world when $\sigma \gg 1$ and
+$\omega \approx 0$~\cite{humphries2008smallworldness,telesford2011ubiquity}. The
+degree-preserving comparison matters here because our networks have moderate
+degree heterogeneity, and an ER reference alone would credit degree structure to
+topology.
+
+\subsection{Mesoscale, Roles and Robustness}
+
+Communities are obtained by Louvain modularity
+maximisation~\cite{blondel2008fast}, taking the best of 50 seeded runs to reduce
+the well-known degeneracy of the objective, and cross-checked against a
+degree-cor\-rect\-ed Bayesian blockmodel selected by minimum description
+length~\cite{zhang2020statistical,peixoto2019bayesian}, which unlike modularity
+will return a single block when the data do not support a partition. Cohesive
+cores are identified by $k$-core decomposition~\cite{seidman1983network}. Each
+unit is placed on the Guimer\`a--Amaral role plane~\cite{guimera2005functional}
+by its within-module degree $z$-score and participation coefficient
+$P_v = 1-\sum_{s}(k_{vs}/k_v)^2$. Robustness follows Albert et
+al.~\cite{albert2000error}: we remove nodes in decreasing order of degree, in
+decreasing order of betweenness, and in $300$ random orders, tracking the
+relative size of the largest connected component.
+
+\subsection{Reproducibility}
+
+All analysis is a single seeded script over the two CSV rosters using
+NetworkX~\cite{hagberg2008networkx}, cross-validated against
+Gephi~\cite{bastian2009gephi} and Cytoscape~\cite{shannon2003cytoscape}. The
+complete artifact --- both rosters, the analysis script, the generated figures
+and the full metric dump --- is public at \url{\repourl}, and reproduces every
+number in this paper from a fixed seed.
+
+%% ---------------------------------------------------------------------------
+\section{Results}
+%% ---------------------------------------------------------------------------
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/networks.pdf}
+  \caption{The two coordination networks (undirected projection, spring layout).
+  Node area is proportional to degree; colour is the best Louvain partition.
+  Both networks are visually near-saturated: the emergency network realises half
+  of all possible unit pairs. Labels are abbreviated unit names.}
+  \label{fig:networks}
+\end{figure*}
+
+\subsection{Global Structure}
+\label{sec:global}
+
+Table~\ref{tab:global} reports the descriptors for both phases in both views,
+and Figure~\ref{fig:networks} shows the graphs. The dominant fact is density.
+The emergency network realises exactly half of all possible unit pairs
+($\rho=0.500$, 39 of 78) and the rehabilitation network $42.5\%$ (65 of 153).
+For comparison, the Sidr 2007 aid network has $\rho=0.028$. Mean undirected
+degree is $6.00$ and $7.22$: a typical unit talks directly to about half the
+organisation.
+
+Density mechanically produces short paths. $L=1.53$ and $1.64$ with diameter $3$
+mean that essentially every pair of units is adjacent or one intermediary away.
+Clustering is high in absolute terms ($C=0.615$, $0.600$; transitivity $0.562$,
+$0.538$), which the small-world reading treats as deliberate local cohesion ---
+but a graph in which half the pairs are connected cannot avoid closing most
+triangles.
+
+The directed view is considerably less flattering, and it is the view that
+matters operationally. Directed characteristic path length rises to $2.69$
+(emergency) and $2.28$ (rehabilitation), a factor of $1.8$ and $1.4$; the
+directed diameter is $6$ in both, twice the undirected value. Reciprocity is
+only $0.227$ and $0.354$: roughly three-quarters of emergency hand-off relations
+are one-way. The rehabilitation network is not even strongly connected --- it
+decomposes into two strongly connected components because the social-media unit
+is a pure source with in-degree $0$, broadcasting to six units and receiving
+from none. An organisation reading only the undirected statistics would conclude
+that any unit can reach any other in at most three hops; in fact a request may
+need six directed hops, and some feedback paths do not exist at all.
+
+\begin{table}[t]
+\caption{Global structural properties. The two rightmost columns give the Sidr
+2007 humanitarian aid network~\cite{das2017proactive} for context; see
+\S\ref{sec:sidr} for why the raw comparison is misleading.}
+\label{tab:global}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{\textbf{Emergency}} & \multicolumn{2}{c}{\textbf{Rehabilitation}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Property & undir. & dir. & undir. & dir. \\
+\midrule
+Nodes $N$                      & 13    & 13    & 18    & 18    \\
+Edges $M$                      & 39    & 44    & 65    & 79    \\
+Mean degree $\langle k\rangle$ & 6.00  & 3.38  & 7.22  & 4.39  \\
+Density $\rho$                 & 0.500 & 0.282 & 0.425 & 0.258 \\
+Clustering $C$                 & 0.615 & ---   & 0.600 & ---   \\
+Transitivity                   & 0.562 & ---   & 0.538 & ---   \\
+Path length $L$                & 1.526 & 2.686 & 1.641 & 2.279 \\
+Diameter                       & 3     & 6     & 3     & 6     \\
+Radius                         & 2     & 2     & 2     & 2     \\
+Components                     & 1     & 1\,(SCC) & 1  & 2\,(SCC) \\
+Reciprocity                    & ---   & 0.227 & ---   & 0.354 \\
+Assortativity $r$              & $-0.158$ & --- & $-0.118$ & --- \\
+Centralisation $C_D$           & 0.394 & ---   & 0.250 & ---   \\
+Heterogeneity                  & 0.320 & ---   & 0.401 & ---   \\
+Max.\ $k$-core                 & 5     & ---   & 6     & ---   \\
+\midrule
+\multicolumn{5}{l}{\emph{Sidr 2007~\cite{das2017proactive}:} $N=111$,
+$M=169$, $\rho=0.028$, $C=0.193$, $L=4.152$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Degree assortativity is mildly negative in both phases ($r=-0.158$, $-0.118$):
+coordinating hubs attach preferentially to low-degree specialists, the
+disassortative signature of a designed hierarchy rather than of a social
+network. Freeman centralisation is moderate ($0.394$, $0.250$), so influence is
+spread rather than concentrated in a single command node --- the one structural
+property for which the optimistic reading in prior work survives scrutiny. The
+rehabilitation network has the denser cohesive core: a maximum $6$-core holding
+$9$ of $18$ units, against a $5$-core of $8$ of $13$.
+
+\subsection{Degree Structure}
+
+Figure~\ref{fig:degree}(a) shows the degree complementary CDF. Neither
+distribution is heavy-tailed --- with $N \le 18$ no such claim could be
+supported anyway --- but both are moderately heterogeneous
+($\mathrm{std}(k)/\langle k \rangle = 0.32$, $0.40$) with a clear top tier. The
+interesting structure is the in-/out-degree asymmetry
+(Figure~\ref{fig:degree}(b)). Work Distribution has out-degree $10$ of a
+possible $12$ against in-degree $2$ in the emergency phase, and $11$ against $2$
+in rehabilitation: it is almost a pure dispatcher. The field tier is the mirror
+image --- Upazila has in-degree $10$ and out-degree $3$ in rehabilitation, and
+$5$ against $1$ in the emergency phase. The units closest to affected
+populations, holding the freshest ground truth, have the least capacity to push
+it upward: a directed-graph finding invisible in the undirected projection on
+which the earlier analysis of this dataset rested.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/degree.pdf}
+  \caption{(a)~Degree CCDF for both phases; neither is heavy-tailed at this
+  scale. (b)~Per-unit in- versus out-degree. Points far above the diagonal are
+  dispatchers, points far below are sinks; the mean of the two coordinates is
+  equal by construction, so this asymmetry is invisible in any degree average.}
+  \label{fig:degree}
+\end{figure}
+
+\subsection{The Small-World Claim Does Not Survive Null Models}
+\label{sec:smallworld}
+
+Table~\ref{tab:null} gives the null-model comparison. Against the
+Erd\H{o}s--R\'enyi reference, clustering is only $1.23\times$ and $1.41\times$
+the random value and path length is $1.01\times$ and $1.03\times$, giving
+$\sigma=1.22$ and $1.37$. These are marginal: the conventional threshold is
+$\sigma \gg 1$, and values near unity indicate a graph statistically
+indistinguishable from a random graph of the same density. The Telesford
+coefficient is decisive in the other direction: $\omega=-0.09$ and $-0.14$
+place both networks on the \emph{lattice} side of the axis, that is, slightly
+more regular than random, not small-world. The degree-preserving reference is
+harsher still: randomisations that keep every unit's degree exactly already
+reproduce $89\%$ of the observed clustering in both phases, leaving
+$\sigma=1.11$ and $1.10$. Whatever excess clustering exists is attributable to
+the degree sequence, not to any additional organising principle.
+
+The reason the raw numbers looked so good is arithmetic. In a graph with
+$\rho=0.5$ a random rewiring already has $C_{\text{rand}} \approx \rho = 0.5$ and
+$L_{\text{rand}} \approx 1.5$, leaving no headroom for a topological effect. High
+$C$ and low $L$ are not evidence of clever structure at this density --- they are
+what density guarantees. The methodological corollary for this literature:
+absolute clustering and path length should never be compared across networks
+differing by an order of magnitude in density, and small-worldness should be
+reported only against size- and degree-matched nulls.
+
+\begin{table}[t]
+\caption{Null-model comparison ($1{,}000$ connected realisations each; $200$
+latticised references). Neither network is small-world: $\sigma$ is close to
+$1$ and $\omega$ is negative.}
+\label{tab:null}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Network & Reference & $C_{\text{ref}}$ & $L_{\text{ref}}$ & $\gamma$ & $\lambda$ & $\sigma$ \\
+\midrule
+\multirow{3}{*}{Emergency}
+  & Erd\H{o}s--R\'enyi   & 0.499 & 1.513 & 1.231 & 1.008 & 1.221 \\
+  & Degree-preserving    & 0.548 & 1.513 & 1.121 & 1.008 & 1.112 \\
+  & Watts--Strogatz      & 0.536 & 1.508 & 1.147 & 1.012 & 1.134 \\
+\midrule
+\multirow{3}{*}{Rehabilitation}
+  & Erd\H{o}s--R\'enyi   & 0.426 & 1.594 & 1.410 & 1.029 & 1.370 \\
+  & Degree-preserving    & 0.535 & 1.613 & 1.122 & 1.017 & 1.103 \\
+  & Watts--Strogatz      & 0.554 & 1.549 & 1.084 & 1.059 & 1.023 \\
+\midrule
+\multicolumn{2}{l}{Telesford $\omega$ (lattice ref.)}
+  & \multicolumn{2}{r}{Emergency} & \multicolumn{3}{r}{$-0.090$} \\
+\multicolumn{2}{l}{}
+  & \multicolumn{2}{r}{Rehabilitation} & \multicolumn{3}{r}{$-0.136$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{No Statistically Supported Modular Structure}
+\label{sec:meso}
+
+Louvain maximisation returns three communities in each phase, with $Q=0.145$
+(emergency) and $Q=0.187$ (rehabilitation). Both values are low in absolute
+terms --- $Q>0.3$ is the usual informal floor for meaningful community
+structure~\cite{newman2006modularity} --- and modularity maximisation always
+returns \emph{some} partition, including on random graphs, so a low $Q$ on a
+dense graph is close to no signal at all. The degree-corrected Bayesian
+blockmodel resolves the ambiguity: for both phases the minimum-description-length
+solution is a \emph{single} block (description lengths $77.9$ and $125.1$ nats),
+i.e.\ the data do not support any partition at
+all~\cite{zhang2020statistical,peixoto2019bayesian}.
+
+The partitions Louvain does find are nonetheless legible and worth reporting as
+a weak signal. In the rehabilitation phase they split the eighteen units into
+three groups of six: procurement and logistics (fund collection and
+distribution, purchase, both transport units, work distribution); field and
+volunteers (rehabilitation, upazila, volunteer collection and management,
+information collection, social media); and governance (planning, audit, local
+representative, zila, distribution planning, information validation). This is
+close to the functional decomposition one would design on purpose --- but it is
+not realised in the topology strongly enough to be statistically detectable,
+because the density smears it out.
+
+The operational consequence is concrete. Without modular structure, coordination
+cost grows with the number of pairs that must be kept mutually consistent ---
+$\Theta(N^2)$ rather than $\Theta(N)$ --- and every unit must hold state about
+most of the organisation. At $N=18$ that is expensive but survivable; it does
+not scale to the multi-agency response towards which Bangladeshi flood
+operations are moving.
+
+\subsection{Role Cartography and the Headquarters--Field Asymmetry}
+\label{sec:roles}
+
+Figure~\ref{fig:roles} places every unit on the Guimer\`a--Amaral
+plane~\cite{guimera2005functional}. Every unit of degree six or more has a high
+participation coefficient ($P \ge 0.53$, and $P>0.62$ for the top tier), so each
+consequential unit spreads its links evenly across all three groups: there are
+no provincial hubs and no clean hand-off boundaries. The only low-participation
+units are three degree-3 peripherals in the rehabilitation phase whose entire
+neighbourhood falls inside one group --- specialists with no cross-group reach,
+which is the opposite failure mode.
+
+Table~\ref{tab:centrality} lists the five most central units per phase.
+Rankings are stable across measures but the measures separate the two tiers
+cleanly. In the emergency phase, Work Distribution is the top eigenvector and
+betweenness node ($e=0.410$, $b=0.172$) yet has among the lowest PageRank
+($0.030$) in the directed graph, because PageRank follows arcs into a node:
+Work Distribution is a broadcaster with little inbound authority. Conversely
+Local Representative has the highest PageRank ($0.205$) with a middling degree
+of $6$. The same split appears in rehabilitation, where Upazila and the
+Rehabilitation unit hold the top PageRank ($0.140$, $0.122$) while Work
+Distribution again has the lowest ($0.018$) despite tying for top degree.
+
+This is the structural expression of a one-way command culture. Authority flows
+down from planning, audit and work-dis\-tri\-bu\-tion units; ground truth accumulates
+at zila, upazila and local-rep\-re\-sen\-ta\-tive units that have few outgoing arcs to
+send it back up. The betweenness leaders --- Audit ($b=0.119$) and Upazila
+($b=0.104$) in rehabilitation, Work Distribution ($b=0.172$) and Transport
+(Distribution) ($b=0.101$) in the emergency phase --- are the units through
+which cross-tier information must pass, and are the natural targets for the
+redundancy interventions in \S\ref{sec:discussion}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/roles.pdf}
+  \caption{Guimer\`a--Amaral role plane. Every consequential unit sits at high
+  participation rather than in the provincial-hub quadrant, confirming the
+  absence of functional modularity; the three units at $P=0$ are degree-3
+  peripherals with no cross-group reach.}
+  \label{fig:roles}
+\end{figure}
+
+\begin{table}[t]
+\caption{Five most central units per phase. $k$: undirected degree;
+$k^{\text{in}}/k^{\text{out}}$: directed; $b$: betweenness; $e$: eigenvector;
+$\pi$: PageRank on the directed graph. Note the systematic inversion between
+$e$ and $\pi$.}
+\label{tab:centrality}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Unit & $k$ & $k^{\text{in}}$ & $k^{\text{out}}$ & $b$ & $e$ & $\pi$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{Emergency}}\\
+Work Distribution      & 10 & 2 & 10 & 0.172 & 0.410 & 0.030 \\
+Audit                  &  8 & 3 &  7 & 0.084 & 0.349 & 0.081 \\
+Planning               &  8 & 3 &  8 & 0.084 & 0.345 & 0.082 \\
+Zila                   &  7 & 6 &  2 & 0.022 & 0.336 & 0.140 \\
+Transport (Distrib.)   &  7 & 5 &  2 & 0.101 & 0.296 & 0.096 \\
+\midrule
+\multicolumn{7}{l}{\textbf{Rehabilitation}}\\
+Work Distribution      & 11 &  2 & 11 & 0.073 & 0.333 & 0.018 \\
+Rehabilitation         & 11 &  9 &  7 & 0.087 & 0.330 & 0.122 \\
+Upazila                & 11 & 10 &  3 & 0.104 & 0.309 & 0.140 \\
+Audit                  & 11 &  5 &  9 & 0.119 & 0.309 & 0.039 \\
+Local Representative   & 10 &  8 &  5 & 0.058 & 0.308 & 0.111 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fragility Under Targeted Loss}
+\label{sec:robust}
+
+Figure~\ref{fig:robustness} reports the error-versus-attack
+profile~\cite{albert2000error}. Both networks tolerate random loss well: the
+largest component falls below half its original size only after $54\%$
+(emergency) and $50\%$ (rehabilitation) of units are removed at random. Under
+degree- or betweenness-targeted removal the thresholds drop to $31\%$ and
+$39\%$. The emergency network is the more fragile despite being denser, because
+it is smaller and more centralised ($C_D=0.394$ against $0.250$), so its top
+three units carry a larger share of the connectivity.
+
+The gap between the random and targeted curves is the quantity a planner should
+care about: the resilience that is contingent on a handful of units remaining
+reachable. Losing three specific units in the emergency phase --- Work
+Distribution, Audit, Planning --- costs more connectivity than losing any six at
+random. In a flood the units most likely to be cut off are the field tiers,
+which the profile shows are structurally cheap to lose, while the expensive
+units sit at headquarters and are comparatively safe. That is a favourable
+accident of the current design, worth preserving by intent rather than by luck.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/robustness.pdf}
+  \caption{Largest-component size under targeted and random unit removal. The
+  gap between the grey and coloured curves is the fraction of connectivity that
+  depends on a handful of units.}
+  \label{fig:robustness}
+\end{figure*}
+
+\subsection{Reassessing the Comparison with Sidr 2007}
+\label{sec:sidr}
+
+The Sidr 2007 network~\cite{das2017proactive} has $111$ nodes, $169$ edges,
+$C=0.193$, $L=4.152$ and $\rho=0.028$. Taken at face value our networks beat it
+on every metric. The comparison is not sound, for two reasons that generalise
+beyond this pair.
+
+First, the unit of analysis differs. The Sidr network is
+\emph{inter}-organi\-sa\-tional: nodes are separate agencies with no shared
+authority, and links must be built across institutional boundaries. Ours is
+\emph{intra}-organi\-sa\-tional, where a link costs an entry in an operating
+procedure. A density of $0.5$ is unremarkable inside one organisation and would
+be extraordinary across a hundred independent agencies.
+
+Second, $C$ and $L$ are strongly density- and size-dependent, so comparing them
+across $N=111,\rho=0.028$ and $N=13,\rho=0.5$ measures the difference in density
+rather than any difference in design quality. The like-for-like comparison is
+against matched nulls, and there our networks are unremarkable
+($\sigma \approx 1.2$--$1.4$) while the Sidr network, at its own density, has
+substantial relative clustering. The defensible conclusion is not a fifteen-fold
+improvement but that the two occupy different regimes, and that the small, dense,
+intra-organisational regime buys speed with link cost and coordination overhead
+rather than with topology.
+
+%% ---------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+%% ---------------------------------------------------------------------------
+
+\textbf{Density is a spent lever.} At $\rho=0.5$ the emergency network is
+halfway to complete, and each further link buys a vanishing reduction in path
+length while adding a standing relationship that must be maintained, exercised
+and audited. The advice implicit in prior work~\cite{das2017proactive} --- add
+links to induce small-worldness --- has no headroom here. The interventions
+below change structure without materially increasing link count.
+
+\textbf{1. Reciprocal upward links at the field tier.} Emergency-phase
+reciprocity is $0.227$, and the units with the highest in-degree have the lowest
+out-degree. Adding one reverse arc from each of the five most sink-like units
+back to its best-connected source raises reciprocity to $0.408$, shortens the
+directed path length from $2.686$ to $1.942$ ($-28\%$) and cuts the directed
+diameter from $6$ to $4$ --- for five links. In the rehabilitation phase the same
+five-link change, plus one inbound arc to the source-only social-media unit,
+raises reciprocity from $0.354$ to $0.471$, shortens directed paths from $2.279$
+to $2.069$, and makes the network strongly connected for the first time. This is
+the highest-value intervention we can identify.
+
+\textbf{2. Deliberate modularisation with named liaisons.} The grouping Louvain
+recovers weakly --- logistics, field/volunteer, governance --- is the one the
+organisation would design on purpose. Routing inter-group traffic through a
+named liaison per group instead of the current all-to-all mesh would cut the
+relationships each unit maintains from $\Theta(N)$ to $\Theta(N/g + g)$ for $g$
+groups, at modest cost in path length. This is what determines whether the
+structure survives a scale-up to multi-agency response.
+
+\textbf{3. Betweenness-aware redundancy.} Few units carry cross-tier traffic:
+Work Distribution, Audit and Planning in the emergency phase, Audit and Upazila
+in rehabilitation. A standby unit for each, with the same adjacency, moves the
+targeted-attack threshold towards the random one for three to five nodes.
+
+\textbf{Implications for measurement practice.} Reporting raw $C$ and $L$,
+comparing them across studies, and projecting a directed coordination structure
+onto an undirected graph will systematically flatter a response network. All
+three practices are common in this literature; the corrections --- matched null
+models, both graph views, and a statistically grounded community test in place
+of bare modularity --- are cheap.
+
+%% ---------------------------------------------------------------------------
+\section{Threats to Validity}
+%% ---------------------------------------------------------------------------
+
+\textbf{Scale.} With $N=13$ and $N=18$, confidence intervals on any single
+statistic are wide and no distributional claim (heavy tails in particular) is
+supportable. We therefore rely on nulls matched on the same $N$, the correct
+control at this size, and avoid asymptotic claims; the margins we report
+($\sigma$ near $1$, $\omega<0$) are consistent in sign across all three
+reference models and both phases.
+
+\textbf{Single organisation, single event.} The census covers one responder in
+one flood, and the patterns we find --- density, one-way flow, absent
+modularity --- may be specific to a centrally-managed organisation. We claim
+generality only for the methodological findings.
+
+\textbf{Elicited, unweighted and static ties.} Arcs record the standing
+structure reported by the coordination lead, not the traffic that actually
+occurred; elicited structures over-report formal ties and under-report
+improvised ones~\cite{butts2007responder}, so our density estimates are upper
+bounds. Links carry no volume or latency, and the two phases are snapshots
+rather than a sequence, so the rewiring dynamics Abbasi~\cite{abbasi2015link}
+identifies as central are outside our reach.
+
+%% ---------------------------------------------------------------------------
+\section{Conclusion and Future Work}
+%% ---------------------------------------------------------------------------
+
+We measured the internal coordination topology of a major Bangladeshi flood
+responder in both its emergency and rehabilitation configurations, and found
+networks that are dense, short-path and highly clustered --- but not
+small-world, not modular, and markedly asymmetric in the direction information
+travels. The structural excellence reported for networks of this kind is an
+artefact of density and of discarding edge direction. What the measurements do
+support is a cheap and specific set of interventions: reciprocal upward links at
+the field tier, deliberate modularisation with named liaisons, and standby
+redundancy for the few units carrying cross-tier traffic.
+
+Three directions follow: instrumenting the coordination channels to turn this
+static census into a temporal network; extending it across government, military
+and international responders, to test whether the intra-organisational regime
+persists when links cross institutional boundaries; and simulating the
+interventions above, so that a planner can evaluate a re-wiring before a flood
+rather than after one.
+
+\balance
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
