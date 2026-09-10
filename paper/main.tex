@@ -27,13 +27,21 @@
 \newcommand{\partnerorg}{a national faith-based relief organisation}
 %\renewcommand{\partnerorg}{the As-Sunnah Foundation}
 
-%% Artifact repository, cited in Section 3.5. This prints in every build,
-%% including the double-blind submission. Note that the account name in the URL
-%% identifies an author; if a reviewer or the chairs raise that, swap in an
-%% anonymised mirror (e.g. anonymous.4open.science) for the submission and
-%% restore the line below for the camera-ready.
+%% Artifact repository, cited in Section 3.5. \repourl resolves automatically:
+%% the real GitHub URL identifies an author (the account name), so under
+%% double-blind review ("anonymous" class option set) it points at an
+%% anonymous.4open.science mirror of the same commit instead; camera-ready
+%% (option dropped) prints the real URL. Keep both lines in sync with the
+%% latest pushed commit -- the mirror tracks main, so re-check it after any
+%% push that changes paper/.
+\makeatletter
 \newcommand{\repourl}{%
-  https://github.com/Rahuldrabit/NetworkInAIDTeam\_network\_science\_graph}
+  \if@ACM@anonymous
+    https://anonymous.4open.science/r/NetworkInAIDTeam\_network\_science\_graph-E7BD%
+  \else
+    https://github.com/Rahuldrabit/NetworkInAIDTeam\_network\_science\_graph%
+  \fi}
+\makeatother
 
 \settopmatter{printacmref=false}
 \setcopyright{none}
