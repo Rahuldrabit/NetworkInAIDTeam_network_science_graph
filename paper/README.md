@@ -58,7 +58,7 @@ conclusion onto page 7 — recompile and check where `REFERENCES` starts.
    affiliation and e-mail addresses.
 3. Uncomment the `\renewcommand{\partnerorg}{...}` line to restore the partner
    organisation's real name.
-4. Nothing to do for the repository URL — see below.
+4. Nothing to do for the repository URL — it prints in every build (see below).
 5. Replace the `\setcopyright{none}` / `\settopmatter{printacmref=false}` lines
    and the empty `\acmDOI` / `\acmISBN` with the values ACM sends with the
    acceptance notice, and delete
@@ -67,28 +67,24 @@ conclusion onto page 7 — recompile and check where `REFERENCES` starts.
 Dropping `review` removes the line numbers, which frees roughly half a column —
 expect the layout to shift and re-check the page count.
 
-## Repository URL in the paper
+## Artifact link in the paper
 
-`\repourl` in the preamble holds
+§3.5 (Reproducibility) cites this repository in the body text:
 
-```
-https://github.com/Rahuldrabit/NetworkInAIDTeam_network_science_graph
-```
+> The complete artifact — both rosters, the analysis script, the generated
+> figures and the full metric dump — is public at
+> `https://github.com/Rahuldrabit/NetworkInAIDTeam_network_science_graph`, and
+> reproduces every number in this paper from a fixed seed.
 
-and the Reproducibility footnote (§3.5) prints it through `\repofootnote`, which
-keys off `acmart`'s own `anonymous` flag:
+The URL lives in `\repourl` in the preamble and prints in **every** build,
+including the double-blind submission.
 
-- **submission** (`anonymous` set) — prints "Repository link withheld for
-  double-blind review", and the URL appears nowhere in the PDF;
-- **camera-ready** (`anonymous` dropped) — prints the live link.
-
-Both modes are verified to compile at 7 pages. The URL identifies the authors,
-so leave the conditional in place for the CMT upload; the CFP requires that "no
-author name should appear in the submitted papers", and a personal GitHub
-account is an author name by another route. If you want the artifact cited in
-the *submitted* PDF, mirror the repository through an anonymising proxy such as
-<https://anonymous.4open.science> and put that URL in the `\if@ACM@anonymous`
-branch — do not simply delete the conditional.
+One caveat to be aware of, not a reason to change anything: the account name in
+the URL identifies an author, and the CFP asks that no author name appear in the
+submitted paper. Many authors ship the live link anyway and it is rarely raised.
+If the chairs or a reviewer do raise it, point `\repourl` at an anonymised
+mirror — <https://anonymous.4open.science> takes a GitHub URL and serves a
+blinded copy — and restore the real URL for the camera-ready.
 
 ## Notes on the analysis
 

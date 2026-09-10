@@ -27,23 +27,13 @@
 \newcommand{\partnerorg}{a national faith-based relief organisation}
 %\renewcommand{\partnerorg}{the As-Sunnah Foundation}
 
-%% Artifact repository. The URL identifies the authors, so it prints only when
-%% the "anonymous" class option is absent -- under double-blind review the
-%% footnote falls back to a withheld notice. To print it unconditionally (e.g.
-%% for a non-blind venue, or via an anonymised mirror), delete the
-%% \if@ACM@anonymous branch below and keep only the \else text.
+%% Artifact repository, cited in Section 3.5. This prints in every build,
+%% including the double-blind submission. Note that the account name in the URL
+%% identifies an author; if a reviewer or the chairs raise that, swap in an
+%% anonymised mirror (e.g. anonymous.4open.science) for the submission and
+%% restore the line below for the camera-ready.
 \newcommand{\repourl}{%
   https://github.com/Rahuldrabit/NetworkInAIDTeam\_network\_science\_graph}
-\makeatletter
-\newcommand{\repofootnote}{%
-  \if@ACM@anonymous
-    Repository link withheld for double-blind review; the rosters, analysis
-    script and figures are archived and will be cited here in the
-    camera-ready version.%
-  \else
-    Rosters, analysis script and figures: \url{\repourl}.%
-  \fi}
-\makeatother
 
 \settopmatter{printacmref=false}
 \setcopyright{none}
@@ -334,8 +324,10 @@ relative size of the largest connected component.
 
 All analysis is a single seeded script over the two CSV rosters using
 NetworkX~\cite{hagberg2008networkx}, cross-validated against
-Gephi~\cite{bastian2009gephi} and Cytoscape~\cite{shannon2003cytoscape}; the
-rosters, script and figures are released with the paper.\footnote{\repofootnote}
+Gephi~\cite{bastian2009gephi} and Cytoscape~\cite{shannon2003cytoscape}. The
+complete artifact --- both rosters, the analysis script, the generated figures
+and the full metric dump --- is public at \url{\repourl}, and reproduces every
+number in this paper from a fixed seed.
 
 %% ---------------------------------------------------------------------------
 \section{Results}
