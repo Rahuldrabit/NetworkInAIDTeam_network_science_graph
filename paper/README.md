@@ -58,7 +58,7 @@ conclusion onto page 7 — recompile and check where `REFERENCES` starts.
    affiliation and e-mail addresses.
 3. Uncomment the `\renewcommand{\partnerorg}{...}` line to restore the partner
    organisation's real name.
-4. Restore the repository URL in the Reproducibility footnote (§3.5).
+4. Nothing to do for the repository URL — see below.
 5. Replace the `\setcopyright{none}` / `\settopmatter{printacmref=false}` lines
    and the empty `\acmDOI` / `\acmISBN` with the values ACM sends with the
    acceptance notice, and delete
@@ -66,6 +66,29 @@ conclusion onto page 7 — recompile and check where `REFERENCES` starts.
 
 Dropping `review` removes the line numbers, which frees roughly half a column —
 expect the layout to shift and re-check the page count.
+
+## Repository URL in the paper
+
+`\repourl` in the preamble holds
+
+```
+https://github.com/Rahuldrabit/NetworkInAIDTeam_network_science_graph
+```
+
+and the Reproducibility footnote (§3.5) prints it through `\repofootnote`, which
+keys off `acmart`'s own `anonymous` flag:
+
+- **submission** (`anonymous` set) — prints "Repository link withheld for
+  double-blind review", and the URL appears nowhere in the PDF;
+- **camera-ready** (`anonymous` dropped) — prints the live link.
+
+Both modes are verified to compile at 7 pages. The URL identifies the authors,
+so leave the conditional in place for the CMT upload; the CFP requires that "no
+author name should appear in the submitted papers", and a personal GitHub
+account is an author name by another route. If you want the artifact cited in
+the *submitted* PDF, mirror the repository through an anonymising proxy such as
+<https://anonymous.4open.science> and put that URL in the `\if@ACM@anonymous`
+branch — do not simply delete the conditional.
 
 ## Notes on the analysis
 

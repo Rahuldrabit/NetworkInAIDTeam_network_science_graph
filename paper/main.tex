@@ -27,6 +27,24 @@
 \newcommand{\partnerorg}{a national faith-based relief organisation}
 %\renewcommand{\partnerorg}{the As-Sunnah Foundation}
 
+%% Artifact repository. The URL identifies the authors, so it prints only when
+%% the "anonymous" class option is absent -- under double-blind review the
+%% footnote falls back to a withheld notice. To print it unconditionally (e.g.
+%% for a non-blind venue, or via an anonymised mirror), delete the
+%% \if@ACM@anonymous branch below and keep only the \else text.
+\newcommand{\repourl}{%
+  https://github.com/Rahuldrabit/NetworkInAIDTeam\_network\_science\_graph}
+\makeatletter
+\newcommand{\repofootnote}{%
+  \if@ACM@anonymous
+    Repository link withheld for double-blind review; the rosters, analysis
+    script and figures are archived and will be cited here in the
+    camera-ready version.%
+  \else
+    Rosters, analysis script and figures: \url{\repourl}.%
+  \fi}
+\makeatother
+
 \settopmatter{printacmref=false}
 \setcopyright{none}
 \renewcommand\footnotetextcopyrightpermission[1]{}
@@ -317,8 +335,7 @@ relative size of the largest connected component.
 All analysis is a single seeded script over the two CSV rosters using
 NetworkX~\cite{hagberg2008networkx}, cross-validated against
 Gephi~\cite{bastian2009gephi} and Cytoscape~\cite{shannon2003cytoscape}; the
-rosters, script and figures are released with the paper.\footnote{Repository
-link withheld for double-blind review; included in the camera-ready version.}
+rosters, script and figures are released with the paper.\footnote{\repofootnote}
 
 %% ---------------------------------------------------------------------------
 \section{Results}
