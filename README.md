@@ -1,121 +1,33 @@
-# Humanitarian Team Network Science Project
+# Flood Response Coordination Networks in Bangladesh
 
-This repository contains the code, data, and resources for a Masters-level project in Network Science focused on analyzing and representing the social networks of humanitarian teams (Emergency and Rehabilitation teams). The main goal is to model team interactions as networks, process data from CSV files, and export the networks in graph formats suitable for analysis and visualization.
+This repository documents two coordination networks from one humanitarian responder during the August 2024 floods in eastern Bangladesh. The emergency roster covers search and rescue, evacuation, and relief. The rehabilitation roster covers reconstruction and recovery. The data were collected as part of a Network Science course project.
 
-## Project Structure
+## Datasets
 
-- **EmegencyTeam/**  
-  Directory for Emergency Team data (CSV files describing relationships between team members).
+| Response phase | Team roster | Directed hand-offs | Gephi project | Teams | Unique directed hand-offs between teams |
+| --- | --- | --- | --- | ---: | ---: |
+| Emergency | [node.csv](EmegencyTeam/node.csv) | [edge.csv](EmegencyTeam/edge.csv) | [Graphi.gephi](EmegencyTeam/Graphi.gephi) | 13 | 44 |
+| Rehabilitation | [node.csv](RehabilitationTeam/node.csv) | [edge.csv](RehabilitationTeam/edge.csv) | [Graphi.gephi](RehabilitationTeam/Graphi.gephi) | 18 | 79 |
 
-- **RehabilitationTeam/**  
-  Directory for Rehabilitation Team data (CSV files for another humanitarian team).
+The emergency directory is named `EmegencyTeam/` in this repository. The rehabilitation edge list has 81 rows, including two self-loops. The table counts distinct hand-offs between different teams.
 
-- **csv2gml.py**  
-  Python script to convert CSV edge lists into GML graph files.
+## Data fields
 
-- **csv2gml.ipynb**  
-  Jupyter notebook for interactive data processing, graph creation, and export.
+| File | Column | Meaning |
+| --- | --- | --- |
+| `node.csv` | `id` | Team identifier within the roster |
+| `node.csv` | `label` | Team name or functional role |
+| `edge.csv` | `Source` | ID of the team that initiates a hand-off |
+| `edge.csv` | `Target` | ID of the team that receives the hand-off |
 
-- **LICENSE**  
-  Project license file.
+Each edge records a standing arrangement for transferring work, funds, goods, or information. A reverse hand-off appears as its own row when recorded. The lists describe the coordination structure. They contain no timestamps or volumes for individual transfers.
 
-## What This Project Does
+The rehabilitation roster includes five additional units: Volunteer Collection, Social Media, Information Collection, Information Validation, and the Rehabilitation Team. The full team names and IDs are in the node lists.
 
-- **Loads CSV Data:**  
-  Reads edge lists describing connections (collaborations, communication, etc.) between team members.
+## Visualise the networks
 
-- **Builds Network Graphs:**  
-  Converts the edge lists into network graphs using Python and NetworkX.
+Open either Gephi project linked above to explore the saved network. To build a fresh graph from the CSVs, import `node.csv` as the node table and `edge.csv` as a directed edge table in the same workspace. Use `id` to match each endpoint to a node. The two dataset folders also contain GML exports.
 
-- **Exports to GML:**  
-  Saves the resulting network graphs in [GML](https://en.wikipedia.org/wiki/Graph_Modelling_Language) (Graph Modelling Language) format for use in analysis or with visualization tools.
+## Maintainer and licence
 
-- **Prepares Clean Edge Lists:**  
-  Cleans and re-formats the data as needed for consistent analysis.
-
-## About the Graphs
-
-- **Nodes:**  
-  Represent individuals or units within humanitarian teams.
-
-- **Edges:**  
-  Represent relationships, collaborations, or communications between individuals.
-
-- **Graph Type:**  
-  Undirected, unweighted (unless otherwise specified).
-
-- **Typical Use Cases:**  
-  - Analyzing team structure and connectivity.
-  - Identifying key members or bottlenecks.
-  - Visualizing collaboration patterns.
-
-## Example: Emergency Team Graph (GML Format)
-
-```gml
-graph [
-  node [
-    id 0
-    label "1"
-  ]
-  node [
-    id 1
-    label "2"
-  ]
-  ...
-  edge [
-    source 0
-    target 1
-  ]
-  edge [
-    source 1
-    target 2
-  ]
-  ...
-]
-```
-
-## Example: Edge List CSV
-
-| Source | Target |
-|--------|--------|
-|   1    |   2    |
-|   2    |   3    |
-|   2    |   4    |
-|  ...   |  ...   |
-
-## How To Use
-
-1. **Prepare your CSV files** in the appropriate team directory (`EmegencyTeam/` or `RehabilitationTeam/`). The CSV should have columns named `Source` and `Target`.
-
-2. **Convert to GML:**
-    - To use the **Python script**:
-      ```bash
-      python csv2gml.py
-      ```
-    - Or, open and run the **Jupyter notebook** `csv2gml.ipynb` for step-by-step processing.
-
-3. **Analyze or visualize** the generated GML files using your preferred network analysis tools (e.g., Gephi, NetworkX).
-
-## Requirements
-
-- Python 3.x
-- pandas
-- networkx
-- (Jupyter Notebook for interactive use)
-
-Install requirements with:
-```bash
-pip install pandas networkx
-```
-
-## License
-
-MIT
-
-## Author
-
-Rahuldrabit
-
----
-
-*This repository is part of a Masters project in Network Science, modeling the structure and relationships within humanitarian response teams.*
+Maintained by [Rahul Drabit Chowdhury](https://github.com/Rahuldrabit). See the [MIT licence](LICENSE).
