@@ -1,6 +1,10 @@
-# Flood Response Coordination Networks in Bangladesh
+# Flood Response Coordination Networks in Bangladesh (NSysS 2026)
 
-This repository documents two coordination networks from one humanitarian responder during the August 2024 floods in eastern Bangladesh. The emergency roster covers search and rescue, evacuation, and relief. The rehabilitation roster covers reconstruction and recovery. The data were collected as part of a Network Science course project.
+This repository contains the datasets for *Dense, Not Small-World: A Structural Audit of Flood Search-and-Rescue and Rehabilitation Coordination Networks in Bangladesh*, accepted at the 13th International Conference on Next Generation Computing, Communication, Systems and Security. The data were collected as part of a Network Science course project. [NSysS 2026 accepted papers](https://cse.buet.ac.bd/nsyss2026/papers/)
+
+## Abstract
+
+We audit standing hand-offs within the As-Sunnah Foundation during the August 2024 floods in eastern Bangladesh. The emergency roster covers search-and-rescue and relief (13 units, 44 directed arcs). The rehabilitation roster has 18 units and 79 arcs. Their undirected projections contain 50.0% and 42.5% of possible links, respectively. On average, degree-preserving random graphs reproduce mean path lengths to within 2% and about 89% of observed clustering. The conventional indices suggest small-world characteristics, with the evidence sensitive to the choice of reference. In rehabilitation, 17 of 306 ordered unit pairs lack a directed path. After the first three degree-ranked emergency removals, all ten survivors remain weakly connected and 38 of 90 ordered pairs remain reachable. Simulated feedback ties restore full reachability in the intact rehabilitation roster. The gains disappear under the tested unit losses.
 
 ## Datasets
 
